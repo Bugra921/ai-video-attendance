@@ -9,6 +9,10 @@ import os
 import logging
 from logging.handlers import RotatingFileHandler
 
+# PyInstaller ile paketlendiğinde çalışma dizinini çalıştırılabilir dosyanın klasörüne sabitle
+if getattr(sys, "frozen", False):
+    os.chdir(os.path.dirname(os.path.abspath(sys.executable)))
+
 # Loglama dizini ve döner dosya (Rotating File) ayarları (max 10MB, 3 yedek)
 os.makedirs("logs", exist_ok=True)
 log_file = os.path.join("logs", "yoklama.log")

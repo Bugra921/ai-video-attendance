@@ -57,6 +57,31 @@ def run_build():
 
     if ret == 0:
         dist_dir = os.path.abspath("dist/AIVideoYoklama")
+        internal_dir = os.path.join(dist_dir, "_internal")
+
+        # PyInstaller 6+ datas klasörlerini _internal içine koyar;
+        # models ve config.json'ı tek kopya olarak .exe yanına taşı
+        if os.path.isdir(internal_dir):
+            internal_models = os.path.join(internal_dir, "models")
+            target_models = os.path.join(dist_dir, "models")
+            if os.path.isdir(internal_models):
+                if os.path.isdir(target_models):
+                    shutil.rmtree(target_models)
+                shutil.move(internal_models, target_models)
+
+            internal_cfg = os.path.join(internal_dir, "config.json")
+            target_cfg = os.path.join(dist_dir, "config.json")
+            if os.path.isfile(internal_cfg):
+                shutil.move(internal_cfg, target_cfg)
+
+        # Kullanıcı belgelerini ve boş çalışma klasörlerini dağıtım paketine ekle
+        for doc_name in ("README.md", "LICENSE", "SECURITY.md"):
+            if os.path.isfile(doc_name):
+                shutil.copy2(doc_name, os.path.join(dist_dir, doc_name))
+
+        for runtime_dir in ("data/ogrenci_yuzleri", "unknown_faces", "reports", "logs"):
+            os.makedirs(os.path.join(dist_dir, runtime_dir), exist_ok=True)
+
         print("\n" + "=" * 60)
         print("DERLEME BAŞARILI!")
         print(f"Paket dizini: {dist_dir}")
@@ -67,6 +92,8 @@ def run_build():
         bat_path = os.path.join(dist_dir, "baslat.bat")
         with open(bat_path, "w", encoding="utf-8") as f:
             f.write("@echo off\n")
+            f.write("chcp 65001 > nul\n")
+            f.write("cd /d \"%~dp0\"\n")
             f.write("echo AI Destekli Video Yoklama Sistemi Baslatiliyor...\n")
             f.write("start \"\" \"%~dp0AIVideoYoklama.exe\"\n")
         print(f"Başlatıcı oluşturuldu: {bat_path}")

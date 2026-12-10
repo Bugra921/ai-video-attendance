@@ -210,19 +210,12 @@ def cmd_index_faces(args, config: Dict[str, Any], db: Database):
     faces_dir = args.dir or config.get("paths", {}).get("student_faces_dir", "data/ogrenci_yuzleri")
     print(f"\n[INDEX] Yüz fotoğrafları taranıyor: {faces_dir}")
 
-    indexer = StudentIndexer(
-        db=db,
-        yunet_model_path=config.get("paths", {}).get("yunet_model", "models/face_detection_yunet_2023mar.onnx"),
-        sface_model_path=config.get("paths", {}).get("sface_model", "models/face_recognition_sface_2021dec.onnx"),
-        score_threshold=config.get("detection", {}).get("score_threshold", 0.60),
-        min_face_size=config.get("detection", {}).get("min_face_size_pixels", 30),
-        blur_threshold=config.get("detection", {}).get("blur_threshold", 35.0)
-    )
+    indexer = StudentIndexer(db=db, config=config)
 
     stats = indexer.index_all_students(faces_dir)
     print("\n--- İndeksleme Sonucu ---")
-    print(f"Taranan Öğrenci Klasörü: {stats['students_indexed']}")
-    print(f"Çıkarılan Yüz Vektörü:   {stats['encodings_saved']}")
+    print(f"Taranan Öğrenci Klasörü: {stats.get('indexed_students_count', 0)}")
+    print(f"Çıkarılan Yüz Vektörü:   {stats.get('successful_encodings', 0)}")
     if stats["warnings"]:
         print(f"Uyarı Sayısı:            {len(stats['warnings'])}")
         for w in stats["warnings"][:5]:
