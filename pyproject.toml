@@ -1,0 +1,27 @@
+[project]
+name = "ai-video-attendance"
+version = "1.0.0"
+description = "CPU üzerinde çalışan, YuNet ve SFace tabanlı video yoklama masaüstü ve CLI uygulaması"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+dependencies = [
+    "PySide6>=6.6.0",
+    "opencv-python>=4.8.0",
+    "numpy>=1.24.0",
+    "pandas>=2.0.0",
+    "openpyxl>=3.1.0",
+    "onnxruntime>=1.16.0",
+    "requests>=2.31.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pyinstaller>=6.0.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-v"
